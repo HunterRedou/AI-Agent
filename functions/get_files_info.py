@@ -1,11 +1,14 @@
 import os
-
+from google.genai import types
 
 
 def get_files_info(working_directory, directory="."):
     abs_joined_path = os.path.abspath(os.path.join(working_directory, directory))
     joined_path = os.path.join(working_directory,directory)
-    joined_path_file = os.path.join(working_directory, directory, file)
+    list_dir = os.listdir(joined_path)
+    for file_name in list_dir:
+        file = os.path.abspath(os.path.join(working_directory, file_name))
+        joined_path_file = os.path.join(working_directory, directory, file)
     abs_path_working = os.path.abspath(working_directory)
     
     try:
@@ -74,7 +77,6 @@ def write_file(working_directory, file_path, content):
     
     abs_path_working = os.path.abspath(working_directory)
     abs_joined_file_path = os.path.abspath(os.path.join(working_directory, file_path))
-    joined_file_path = os.path.join(working_directory, file_path)
     try:
         if(not abs_joined_file_path.startswith(abs_path_working)):
             return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
@@ -92,4 +94,55 @@ def write_file(working_directory, file_path, content):
             return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
     except OSError as e:
         return f'Error: {e}'
+
+schema_get_files_info = types.FunctionDeclaration(
+    name="get_files_info",
+    description="Lists files in the specified directory along with their sizes, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "directory": types.Schema(
+                type=types.Type.STRING,
+                description="The directory to list files from, relative to the working directory. If not provided, lists files in the working directory itself.",
+            ),
+        },
+    ),
+)
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Lists the Content of a File.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="is the Name of the File or the Filepath.",
+            ),
+        },
+    ),
+)
+
+
+
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="Write strings in Files.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="Is the file that the content will getting written into.",
+            ),
+            "content":types.Schema(
+                type=types.Type.STRING,
+                description="The Content to write in a file."
+            ),
+        },
+    ),
+)
+
+
+
         
